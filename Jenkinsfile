@@ -1,31 +1,55 @@
 pipeline {
     agent any
+    environment {
+        PROJECT_NAME = 'TextAnalyzerApp'
+        DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+    }
     stages {
         stage('Checkout') {
             steps {
-                echo 'Код получен из Git'
-                bat 'dir'
+                echo "Клонирование проекта ${env.PROJECT_NAME}..."
+                checkout scm
             }
         }
-        stage('Build') {
+        stage('Setup') {
             steps {
-                echo 'Сборка проекта...'
+                echo 'Установка зависимостей...'
                 bat 'dotnet --version'
+                bat 'dotnet restore TextAnalyzerApp.Tests\\TextAnalyzerApp.Tests.csproj'
+            }
+        }
+        stage('Lint') {
+            steps {
+                echo 'Статический анализ (сборка как проверка качества)...'\
+                bat 'dotnet build TextAnalyzerApp.Tests\\TextAnalyzerApp.Tests.csproj --no-restore --configuration Release --verbosity minimal'
             }
         }
         stage('Test') {
             steps {
                 echo 'Запуск тестов...'
-                bat 'echo Tests OK'
+                bat 'dotnet test TextAnalyzerApp.Tests\\TextAnalyzerApp.Tests.csproj --no-build --configuration Release --verbosity normal'
+            }
+        }
+        stage('Archive') {
+            steps {
+                echo 'Сохранение артефакта...'
+                bat '''
+                    if not exist artifacts mkdir artifacts
+                    echo Build %BUILD_NUMBER% > artifacts\\build.txt
+                '''
+                archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true
             }
         }
     }
     post {
+        always {
+            echo "Pipeline завершён. Номер сборки: ${env.BUILD_NUMBER}"
+        }
         success {
-            echo 'Пайплайн завершён успешно!'
+            echo 'Все этапы прошли успешно!'
         }
         failure {
-            echo 'Пайплайн завершился с ошибкой'
+            echo 'Один из этапов завершился с ошибкой'
         }
     }
 }
