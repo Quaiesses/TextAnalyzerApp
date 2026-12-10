@@ -20,7 +20,7 @@ pipeline {
         }
         stage('Lint') {
             steps {
-                echo 'Статический анализ (сборка как проверка качества)...'\
+                echo 'Статический анализ: сборка проекта'
                 bat 'dotnet build TextAnalyzerApp.Tests\\TextAnalyzerApp.Tests.csproj --no-restore --configuration Release --verbosity minimal'
             }
         }
