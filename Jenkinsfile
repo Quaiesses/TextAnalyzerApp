@@ -3,6 +3,7 @@ pipeline {
     environment {
         PROJECT_NAME = 'TextAnalyzerApp'
         DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+        DOTNET_CLI_UI_LANGUAGE = 'en'
     }
     stages {
         stage('Checkout') {
@@ -20,14 +21,19 @@ pipeline {
         }
         stage('Lint') {
             steps {
-                echo 'Статический анализ: сборка проекта'
-                bat 'dotnet build TextAnalyzerApp.Tests\\TextAnalyzerApp.Tests.csproj --no-restore --configuration Release --verbosity minimal'
+                echo 'Static analysis (StyleCop / Sonar / SecurityCodeScan via dotnet build)...'
+                bat 'dotnet build TextAnalyzerApp.csproj --no-incremental --configuration Release --verbosity normal > analysis_ci.txt 2>&1'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'analysis_ci.txt', allowEmptyArchive: true
+                }
             }
         }
         stage('Test') {
             steps {
                 echo 'Запуск тестов...'
-                bat 'dotnet test TextAnalyzerApp.Tests\\TextAnalyzerApp.Tests.csproj --no-build --configuration Release --verbosity normal'
+                bat 'dotnet test TextAnalyzerApp.Tests\\TextAnalyzerApp.Tests.csproj --configuration Release --verbosity normal'
             }
         }
         stage('Archive') {
