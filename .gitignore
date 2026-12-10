@@ -28,11 +28,12 @@ coverage*
 ## App output
 analyzers_report.json
 *.log
+artifacts/
 
-## Методички (лабораторные работы)
+## Lab materials & solution notes
+docs/
 *.pdf
 *.docx
-Лабораторная работа*.pdf
-Лабораторная работа*.docx
-LAB2_SOLUTION.md
-LAB4_SOLUTION.md
+analysis_before.txt
+analysis_after.txt
+analysis_ci.txt
