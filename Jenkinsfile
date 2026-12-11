@@ -36,6 +36,12 @@ pipeline {
                 bat 'dotnet test TextAnalyzerApp.Tests\\TextAnalyzerApp.Tests.csproj --configuration Release --verbosity normal'
             }
         }
+        stage('Observability Smoke') {
+            steps {
+                echo 'Проверка Prometheus API и targets (up == 1)...'
+                bat 'powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\check_prometheus.ps1'
+            }
+        }
         stage('Archive') {
             steps {
                 echo 'Сохранение артефакта...'
